@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI-сервисы 2026 — Интерактивный дашборд</title>
+<meta name="description" content="Каталог AI-сервисов: LLM, vibe coding, презентации, изображения, видео, автоматизация. Фильтры, поиск, избранное и статус доступа из РФ." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15);
+    border-color: #6366f1;
+  }
+  .card::after {
+    content: "↗";
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 14px;
+    color: #94a3b8;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .card:hover::after {
+    opacity: 1;
+    transform: translate(2px, -2px);
+    color: #6366f1;
+  }
+  .fade-in {
+    animation: fadeIn 0.3s ease-in;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary { list-style: none; cursor: pointer; }
+  details[open] .chevron { transform: rotate(180deg); }
+  .chevron { transition: transform 0.2s ease; }
+  .scrollbar-thin::-webkit-scrollbar { height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+  /* ===== СНЕГ В ШАПКЕ ===== */
+  .header-wrap { position: relative; overflow: hidden; }
+  .snow-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.85;
+    filter: blur(0.3px);
+    animation: snowfall linear infinite;
+    will-change: transform;
+  }
+  .snowflake.symbol {
+    background: transparent;
+    color: #ffffff;
+    border-radius: 0;
+    filter: none;
+    font-size: 12px;
+    line-height: 1;
+  }
+  @keyframes snowfall {
+    0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+    50% { transform: translate3d(var(--drift, 20px), 50vh, 0) rotate(180deg); }
+    100% { transform: translate3d(var(--drift-end, -10px), 110%, 0) rotate(360deg); }
+  }
+
+  /* ===== ШАПОЧКА ДЕДА МОРОЗА ===== */
+  .santa-word { position: relative; display: inline-block; }
+  .santa-hat {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%) rotate(-8deg);
+    width: 2.2em;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+    animation: hatBob 3s ease-in-out infinite;
+  }
+  @keyframes hatBob {
+    0%, 100% { transform: translateX(-50%) rotate(-8deg); }
+    50% { transform: translateX(-50%) rotate(-4deg) translateY(-2px); }
+  }
+
+  .header-wrap h1 { text-shadow: 0 2px 20px rgba(255,255,255,0.15); }
+
+  :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
+  .fav-btn { position:absolute; bottom:12px; right:12px; }
+  .desc { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .desc.open { -webkit-line-clamp:unset; display:block; }
+  #to-top { position:fixed; right:20px; bottom:20px; opacity:0; pointer-events:none; transition:opacity .2s; }
+  #to-top.show { opacity:1; pointer-events:auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .snow-layer, .santa-hat, .card, .fade-in { animation: none !important; transition: none !important; }
+    .snow-layer { display:none; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<!-- HEADER -->
+<header class="header-wrap bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white">
+  <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <p class="text-indigo-100 text-sm uppercase tracking-wider font-semibold">
+          <span class="santa-word">
+            Каталог
+            <svg class="santa-hat" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <ellipse cx="50" cy="72" rx="38" ry="3" fill="rgba(0,0,0,0.15)"/>
+              <path d="M 15 62 Q 20 20 55 10 Q 75 8 82 28 Q 85 40 78 55 Q 70 62 60 62 Z"
+                    fill="#dc2626" stroke="#991b1b" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M 28 50 Q 32 28 50 18" stroke="#fca5a5" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+              <path d="M 78 28 Q 92 22 90 38 Q 88 48 80 48" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M 10 62 Q 15 55 25 58 Q 35 54 45 58 Q 55 54 65 58 Q 75 55 85 62 Q 80 72 70 70 Q 55 74 40 70 Q 25 74 15 70 Z"
+                    fill="#ffffff" stroke="#e5e7eb" stroke-width="1" stroke-linejoin="round"/>
+              <circle cx="25" cy="64" r="1.2" fill="#e5e7eb"/>
+              <circle cx="45" cy="66" r="1.2" fill="#e5e7eb"/>
+              <circle cx="65" cy="64" r="1.2" fill="#e5e7eb"/>
+              <circle cx="90" cy="38" r="7" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+              <circle cx="88" cy="36" r="1.5" fill="#f3f4f6"/>
+              <circle cx="92" cy="40" r="1" fill="#f3f4f6"/>
+            </svg>
+          </span>
+          · Декабрь 2026
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-bold mt-1">AI-сервисы для работы и бизнеса</h1>
+        <p class="text-indigo-100 mt-2 max-w-2xl">Интерактивный гид по <span id="hdr-count">—</span> инструментам: от базовых LLM до генерации видео, MVP и корпоративных ассистентов. Фильтры, поиск, избранное и статусы доступа из РФ. Клик по карточке открывает сайт сервиса.</p>
+      </div>
+      <div class="flex gap-3 text-sm">
+        <div class="bg-white/15 backdrop-blur rounded-lg px-4 py-2">
+          <div class="text-indigo-100 text-xs">Сервисов</div>
+          <div class="text-xl font-bold" id="total-count">—</div>
+        </div>
+        <div class="bg-white/15 backdrop-blur rounded-lg px-4 py-2">
+          <div class="text-indigo-100 text-xs">Категорий</div>
+          <div class="text-xl font-bold" id="cat-count">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Google/VPN Comment -->
+  <details class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" open>
+    <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-amber-100 text-amber-700">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="font-semibold text-slate-900">Практический комментарий по Google и VPN</h2>
+          <p class="text-sm text-slate-500">Важно знать перед подключением к Google AI-сервисам</p>
+        </div>
+      </div>
+      <svg class="chevron w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </summary>
+    <div class="px-5 pb-5 text-sm text-slate-700 leading-relaxed border-t border-slate-100 pt-4">
+      <p>Для Google-сервисов, таких как <span class="font-semibold">Gemini, Google AI Studio, Stitch, Flow, Opal, Pomelli, Photoshoot, Veo</span>, обычно лучше подходят <span class="font-semibold text-amber-700">Австралия и Новая Зеландия</span>, чем случайные страны.</p>
+      <p class="mt-3">Важно учитывать сразу <span class="font-semibold">три вещи</span>:</p>
+      <ol class="list-decimal list-inside mt-2 space-y-1 text-slate-700">
+        <li>IP через поддерживаемую страну;</li>
+        <li>Регион Google-аккаунта;</li>
+        <li>Иногда платёжный или Workspace-профиль.</li>
+      </ol>
+      <p class="mt-3 text-slate-600">Если один из этих слоёв не совпадает, доступ может не сработать даже при корректном VPN.</p>
+    </div>
+  </details>
+
+  <!-- FILTERS -->
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4" aria-label="Фильтры">
+    <div class="relative">
+      <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+      </svg>
+      <input id="search" type="search" aria-label="Поиск по сервисам" autocomplete="off" placeholder="Поиск по названию сервиса или задачам (например, «презентации», «код», «видео»)..."
+             class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Категория</label>
+      <div id="category-pills" class="flex flex-wrap gap-2 scrollbar-thin"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Доступ из РФ</label>
+        <div id="vpn-pills" class="flex flex-wrap gap-2" role="group" aria-label="Фильтр по VPN"></div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Сортировка</label>
+        <div id="sort-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-slate-100">
+      <p class="text-sm text-slate-600">
+        Найдено: <span id="found-count" class="font-bold text-indigo-600">0</span> из <span id="total-inline" class="font-semibold">0</span> сервисов
+      </p>
+      <div class="flex gap-2">
+        <button id="fav-toggle" aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-medium transition">★ Избранное <span id="fav-count">0</span></button>
+      <button id="reset-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Сбросить
+      </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRID -->
+  <section id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+  <!-- Empty state -->
+  <div id="empty-state" class="hidden text-center py-16">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 text-slate-400 mb-4">
+      <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-semibold text-slate-700">Ничего не найдено</h3>
+    <p class="text-sm text-slate-500 mt-1">Попробуйте изменить фильтры или поисковый запрос.</p>
+  </div>
+
+  <button id="to-top" aria-label="Наверх" class="w-11 h-11 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700">↑</button>
+  <footer class="pt-8 pb-4 text-center text-xs text-slate-400">
+    Данные подготовлены на основе каталога AI-сервисов · Декабрь 2026. Доступность сервисов и условия региона меняются — сверяйтесь с официальными сайтами.
+  </footer>
+</main>
+
+<script>
+/* =========================
+   СНЕГ В ШАПКЕ
+   ========================= */
+(function initSnow() {
+  const layer = document.getElementById('snow-layer');
+  if (!layer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const COUNT = 55;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < COUNT; i++) {
+    const flake = document.createElement('span');
+    const isSymbol = Math.random() < 0.12;
+    const size = isSymbol ? (8 + Math.random() * 8) : (2 + Math.random() * 4.5);
+    const duration = 6 + Math.random() * 10;
+    const delay = -Math.random() * 15;
+    const left = Math.random() * 100;
+    const opacity = 0.4 + Math.random() * 0.6;
+    const drift = (Math.random() * 80 - 40) + 'px';
+    const driftEnd = (Math.random() * 100 - 50) + 'px';
+
+    flake.className = 'snowflake' + (isSymbol ? ' symbol' : '');
+    flake.style.left = left + '%';
+    flake.style.width = size + 'px';
+    flake.style.height = size + 'px';
+    flake.style.opacity = opacity;
+    flake.style.animationDuration = duration + 's';
+    flake.style.animationDelay = delay + 's';
+    flake.style.setProperty('--drift', drift);
+    flake.style.setProperty('--drift-end', driftEnd);
+    if (isSymbol) {
+      flake.textContent = ['❄', '❅', '❆'][Math.floor(Math.random() * 3)];
+      flake.style.fontSize = size + 'px';
+    }
+    frag.appendChild(flake);
+  }
+  layer.appendChild(frag);
+})();
+
+/* =========================
+   ДАННЫЕ ИЗ ДОКУМЕНТА + ССЫЛКИ
+   ========================= */
+const services = [
+  // 1. Базовые текстовые модели и ресёрч
+  { name: "ChatGPT (OpenAI)", url: "https://chat.openai.com", category: "1. Базовые текстовые модели и ресёрч", vpn: "да, требуется", vpnStatus: "red", rating: 10, description: "Универсальный центр работы. Тексты, анализ, код, таблицы, файлы, изображения, презентации, HTML, быстрые прототипы и задачи формата «сделай это сейчас». OpenAI официально ограничивает доступ списком поддерживаемых стран и предупреждает о риске блокировки при доступе из неподдерживаемых регионов." },
+  { name: "Claude (Anthropic)", url: "https://claude.ai", category: "1. Базовые текстовые модели и ресёрч", vpn: "да, требуется", vpnStatus: "red", rating: 10, description: "Длинные документы, регламенты, политики, программы обучения, аккуратные тексты, логика, чистый язык, аналитика без лишнего шума. Anthropic публикует список поддерживаемых стран, и Россия туда не входит." },
+  { name: "Gemini", url: "https://gemini.google.com", category: "1. Базовые текстовые модели и ресёрч", vpn: "да, требуется", vpnStatus: "red", rating: 9.5, description: "Поиск, логика, факты, deep research, научные темы, статистика, образовательные тексты, связка с Google Workspace, Docs, Slides и Sheets. Для Gemini и Google AI Studio важны поддерживаемый регион и иногда регион аккаунта." },
+  { name: "Google AI Studio", url: "https://aistudio.google.com", category: "1. Базовые текстовые модели и ресёрч", vpn: "да, требуется", vpnStatus: "red", rating: 9, description: "Быстрые эксперименты с Gemini, multimodal-сценарии, тестирование промптов, генерация, прототипирование, работа с API-логикой, image generation." },
+  { name: "Perplexity", url: "https://www.perplexity.ai", category: "1. Базовые текстовые модели и ресёрч", vpn: "обычно не нужен, но бывает нестабильно", vpnStatus: "yellow", rating: 9, description: "AI-поиск с источниками, факт-чекинг, конкурентные обзоры, исследовательские отчёты, сбор ссылок и доказательной базы для презентаций и аналитики." },
+  { name: "Kimi", url: "https://kimi.moonshot.cn", category: "1. Базовые текстовые модели и ресёрч", vpn: "обычно не нужен, но бывает нестабильно", vpnStatus: "yellow", rating: 9, description: "Длинные тексты, большие объёмы контекста, методички, объяснения, конспекты, документы, таблицы, слайды и research workflows." },
+  { name: "DeepSeek", url: "https://chat.deepseek.com", category: "1. Базовые текстовые модели и ресёрч", vpn: "обычно не нужен", vpnStatus: "green", rating: 8.5, description: "Сильная логика, код, математика, аналитика, черновая структурная работа, внутренние ассистенты, сценарии со снижением стоимости." },
+  { name: "Qwen / Qwen Chat", url: "https://chat.qwen.ai", category: "1. Базовые текстовые модели и ресёрч", vpn: "обычно не нужен", vpnStatus: "green", rating: 8.5, description: "Open-source и корпоративные сценарии, внутренние ассистенты, RAG, document processing, локальный контур, интеграции с порталами и workflow." },
+  { name: "Mistral AI", url: "https://chat.mistral.ai", category: "1. Базовые текстовые модели и ресёрч", vpn: "скорее нужен", vpnStatus: "yellow", rating: 8.5, description: "Европейский стек, EU-контекст, документы, многоязычность, enterprise-сценарии, компании, которым важен европейский поставщик." },
+  { name: "GigaChat", url: "https://giga.chat", category: "1. Базовые текстовые модели и ресёрч", vpn: "нет", vpnStatus: "green", rating: 8, description: "Русский язык, российский контекст, быстрые бытовые и корпоративные задачи, генерация текста и изображений в локальном для РФ контуре." },
+  { name: "YandexGPT / Алиса", url: "https://ya.ru/ai", category: "1. Базовые текстовые модели и ресёрч", vpn: "нет", vpnStatus: "green", rating: 8, description: "Экосистема Яндекса, русскоязычные запросы, корпоративные и массовые сценарии, интеграции с сервисами Яндекса, AI для бизнеса через Yandex Cloud." },
+
+  // 2. Генерация сайтов, MVP и vibe coding
+  { name: "Lovable", url: "https://lovable.dev", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно не нужен", vpnStatus: "green", rating: 9, description: "Быстрые MVP, внутренние ассистенты, интерфейсы, дашборды, веб-приложения, full-stack разработка на естественном языке. Lovable прямо позиционируется как AI app builder для создания и деплоя apps и websites." },
+  { name: "Base44", url: "https://base44.com", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно не нужен", vpnStatus: "green", rating: 8.5, description: "Business apps, customer portals, внутренние сервисы, app builder без кода, создание приложений по текстовому описанию." },
+  { name: "Bubble", url: "https://bubble.io", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно не нужен, но возможны локальные ограничения", vpnStatus: "yellow", rating: 7.5, description: "No-code, визуальная логика, базы данных, workflows, privacy rules, более управляемая сборка продукта и web/mobile apps." },
+  { name: "v0 by Vercel", url: "https://v0.dev", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "скорее нужен", vpnStatus: "yellow", rating: 9, description: "Landing pages, интерфейсы, frontend-прототипы, dashboards, экраны, демо для руководства, быстрый путь от идеи к working app и website." },
+  { name: "Cursor", url: "https://cursor.com", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно нужен или работает нестабильно без него", vpnStatus: "yellow", rating: 9.5, description: "Инженерная доработка, рефакторинг, agentic coding, работа по репозиторию, правка нескольких файлов, программирование с AI-агентами." },
+  { name: "Replit", url: "https://replit.com", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "часто нужен или работает нестабильно без него", vpnStatus: "yellow", rating: 8.5, description: "Быстрый app builder в браузере, создание и деплой рабочих прототипов без локальной настройки среды, сайты и приложения по текстовому запросу." },
+  { name: "Google Stitch", url: "https://stitch.withgoogle.com", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно нужен", vpnStatus: "yellow", rating: 8.5, description: "UI-концепты для web/mobile, wireframes, high-fidelity screens, путь от идеи к интерфейсу, design ideation." },
+  { name: "Opal (Google Labs)", url: "https://labs.google", category: "2. Генерация сайтов, MVP и vibe coding", vpn: "обычно нужен", vpnStatus: "yellow", rating: 8.5, description: "AI mini-apps, внутренние мини-инструменты, простые агентные сервисы, demo-MVP на естественном языке." },
+
+  // 3. Презентации, документы и учебные материалы
+  { name: "Gamma", url: "https://gamma.app", category: "3. Презентации, документы и учебные материалы", vpn: "обычно не нужен", vpnStatus: "green", rating: 8.5, description: "Презентации, документы, мини-сайты, pitch decks, executive decks, учебные блоки, white papers, экспорт в PPT и PDF." },
+  { name: "Genspark", url: "https://www.genspark.ai", category: "3. Презентации, документы и учебные материалы", vpn: "скорее нужен", vpnStatus: "yellow", rating: 8.5, description: "All-in-one workspace для слайдов, документов, картинок, видео, кода и agentic-задач; образовательные модули, карточки, тесты, research и complex task execution." },
+  { name: "Canva + Canva AI / Magic Studio", url: "https://www.canva.com", category: "3. Презентации, документы и учебные материалы", vpn: "обычно не нужен", vpnStatus: "green", rating: 8, description: "Дизайн, маркетинговые материалы, слайды, соцсети, простые лендинги, брендовый визуал, AI-дизайн внутри привычного редактора." },
+  { name: "Kimi (презентации)", url: "https://kimi.moonshot.cn", category: "3. Презентации, документы и учебные материалы", vpn: "обычно не нужен, но бывает нестабильно", vpnStatus: "yellow", rating: 9, description: "Содержание презентаций, структура, тезисы, сценарии слайдов, методички, учебные материалы, длинные конспекты и аккуратная текстовая сборка." },
+  { name: "Napkin AI", url: "https://www.napkin.ai", category: "3. Презентации, документы и учебные материалы", vpn: "обычно не нужен, но иногда бывает нестабильно", vpnStatus: "yellow", rating: 8, description: "Превращение текста в схемы, диаграммы, визуальные объяснения, business storytelling, визуальные summary для презентаций и обучения." },
+
+  // 4. Изображения и креатив
+  { name: "Midjourney", url: "https://www.midjourney.com", category: "4. Изображения и креатив", vpn: "да, требуется", vpnStatus: "red", rating: 8.5, description: "Художественные изображения, стилизованные материалы, маркетинг, креатив, баннеры, иллюстрации, арт-контент." },
+  { name: "OpenAI Image (в ChatGPT)", url: "https://chat.openai.com", category: "4. Изображения и креатив", vpn: "да, требуется", vpnStatus: "red", rating: 9, description: "Иконки, инфографика, обложки, иллюстрации для презентаций, понятное исполнение промпта, хороший русский язык." },
+  { name: "Google image generation / NanoBanana", url: "https://aistudio.google.com", category: "4. Изображения и креатив", vpn: "да, требуется", vpnStatus: "red", rating: 8.5, description: "Точное исполнение промпта, инфографика, визуальные эксперименты, генерация в Google-экосистеме." },
+  { name: "Stable Diffusion / Stability AI", url: "https://stability.ai", category: "4. Изображения и креатив", vpn: "обычно не нужен", vpnStatus: "green", rating: 7.5, description: "Open-source, self-hosted сценарии, кастомизация, тонкая настройка, локальный контур, корпоративные эксперименты." },
+  { name: "Krea", url: "https://krea.ai", category: "4. Изображения и креатив", vpn: "иногда нужен", vpnStatus: "yellow", rating: 8, description: "Realtime-генерация, быстрые вариации, визуальный контроль, стиль, референсы, доработка изображения в живом режиме." },
+  { name: "Kandinsky / Fusion Brain", url: "https://fusionbrain.ai", category: "4. Изображения и креатив", vpn: "нет", vpnStatus: "green", rating: 7.5, description: "Русскоязычная генерация изображений, локальные сценарии, бесплатный доступ, простые маркетинговые и бытовые задачи." },
+
+  // 5. Видео и аватары
+  { name: "HeyGen", url: "https://www.heygen.com", category: "5. Видео и аватары", vpn: "иногда нужен", vpnStatus: "yellow", rating: 8.5, description: "Аватары, дубляж, локализация, обучающие ролики, говорящие персонажи, объясняющие видео и корпоративные демо." },
+  { name: "Pika", url: "https://pika.art", category: "5. Видео и аватары", vpn: "иногда нужен", vpnStatus: "yellow", rating: 8, description: "Короткие стильные ролики, тизеры, анимация, ролики для слайдов и презентаций." },
+  { name: "Runway", url: "https://runwayml.com", category: "5. Видео и аватары", vpn: "обычно нужен", vpnStatus: "yellow", rating: 8.5, description: "Генерация видео, монтаж, эффекты, storytelling, motion-вставки, creative demos и презентационные видеосцены." },
+  { name: "Kling", url: "https://klingai.com", category: "5. Видео и аватары", vpn: "чаще нужен или бывает нестабильно без него", vpnStatus: "yellow", rating: 8, description: "Кинематографичные и более «вау»-ролики, когда нужен эффектный визуал." },
+  { name: "Veo / Google video stack", url: "https://deepmind.google/technologies/veo", category: "5. Видео и аватары", vpn: "да, требуется", vpnStatus: "red", rating: 8.5, description: "Высококачественные видеоэксперименты внутри Google AI-экосистемы, особенно если уже используешь Google AI сервисы." },
+  { name: "Luma", url: "https://lumalabs.ai", category: "5. Видео и аватары", vpn: "чаще нужен или бывает нестабильно без него", vpnStatus: "yellow", rating: 8, description: "Динамичный визуальный контент, creative demos, видеогенерация и быстрые эффектные ролики." },
+
+  // 6. Автоматизация и ассистенты
+  { name: "n8n", url: "https://n8n.io", category: "6. Автоматизация и ассистенты", vpn: "обычно не нужен", vpnStatus: "green", rating: 7, description: "Интеграции, RAG-боты, пайплайны, агенты, уведомления, маршрутизация задач, HR/Legal/Finance workflows." },
+  { name: "Make", url: "https://www.make.com", category: "6. Автоматизация и ассистенты", vpn: "иногда нужен", vpnStatus: "yellow", rating: 7, description: "Быстрые no-code автоматизации, визуальные сценарии, интеграции без тяжёлой инженерии." },
+  { name: "Zapier", url: "https://zapier.com", category: "6. Автоматизация и ассистенты", vpn: "обычно нужен или бывает нестабильно", vpnStatus: "yellow", rating: 7.5, description: "Лёгкие интеграции между SaaS-сервисами, AI workflows, агенты и автоматизация западного стека." },
+  { name: "Qwen (автоматизация)", url: "https://qwen.ai", category: "6. Автоматизация и ассистенты", vpn: "обычно не нужен", vpnStatus: "green", rating: 8.5, description: "Корпоративные ассистенты, локальные решения, RAG и внутренние knowledge-боты." },
+  { name: "Genspark Claw / agentic workspace", url: "https://www.genspark.ai", category: "6. Автоматизация и ассистенты", vpn: "скорее нужен", vpnStatus: "yellow", rating: 8.5, description: "Не просто генерация, а выполнение задач целиком: research, docs, calendar, code, процессы и агентные сценарии." },
+  { name: "Opal (Google Labs) — ассистенты", url: "https://labs.google", category: "6. Автоматизация и ассистенты", vpn: "да, требуется", vpnStatus: "red", rating: 8.5, description: "Внутренние ассистенты, mini-tools, agentic MVP, быстрые демо для бизнеса." },
+
+  // 7. Локальный и корпоративный контур
+  { name: "LM Studio", url: "https://lmstudio.ai", category: "7. Локальный и корпоративный контур", vpn: "нет", vpnStatus: "green", rating: 6.5, description: "Запуск локальных моделей, быстрые тесты open-source LLM, демонстрация локального контура на своём компьютере." },
+  { name: "Qwen локально", url: "https://qwen.ai", category: "7. Локальный и корпоративный контур", vpn: "нет", vpnStatus: "green", rating: 8.5, description: "Корпоративные ассистенты внутри контура, RAG, документооборот, закрытые knowledge-системы." },
+  { name: "DeepSeek локально", url: "https://deepseek.com", category: "7. Локальный и корпоративный контур", vpn: "нет", vpnStatus: "green", rating: 8.5, description: "Недорогие корпоративные ассистенты, аналитика, код, локальный контур и чувствительные данные." },
+  { name: "Continue", url: "https://continue.dev", category: "7. Локальный и корпоративный контур", vpn: "обычно нужен или бывает нестабильно", vpnStatus: "yellow", rating: 7, description: "AI-помощник в IDE, code assistant, quality control и работа с подключёнными моделями в dev-среде." },
+
+  // 8. Маркетинг, бренд и креатив
+  { name: "Canva + Canva AI (маркетинг)", url: "https://www.canva.com", category: "8. Маркетинг, бренд и креатив", vpn: "обычно не нужен", vpnStatus: "green", rating: 8, description: "Маркетинговые материалы, соцсети, визуалы, брендовый контент, быстрый дизайн без дизайнера." },
+  { name: "Pomelli (Google Labs)", url: "https://labs.google", category: "8. Маркетинг, бренд и креатив", vpn: "обычно нужен", vpnStatus: "yellow", rating: 8, description: "Анализ бренд-ДНК, понимание business DNA, создание on-brand контента и креативных направлений." },
+  { name: "Photoshoot (Google Labs)", url: "https://labs.google", category: "8. Маркетинг, бренд и креатив", vpn: "обычно нужен", vpnStatus: "yellow", rating: 8, description: "Превращение обычных фото товаров в более студийные и lifestyle product shots внутри экспериментального Google-стека." },
+  { name: "Midjourney (бренд)", url: "https://www.midjourney.com", category: "8. Маркетинг, бренд и креатив", vpn: "да, требуется", vpnStatus: "red", rating: 8.5, description: "Креативные визуалы, сильная эстетика, брендовый контент, арт и рекламные образы." },
+  { name: "OpenAI Image (маркетинг)", url: "https://chat.openai.com", category: "8. Маркетинг, бренд и креатив", vpn: "да, требуется", vpnStatus: "red", rating: 9, description: "Быстрые иллюстрации, инфографика, визуалы под посты, презентации и маркетинг." }
+];
+
+/* =========================
+   КОНФИГ ФИЛЬТРОВ
+   ========================= */
+const categories = ["Все категории", ...Array.from(new Set(services.map(s => s.category)))];
+const vpnFilters = [
+  { id: "all", label: "Все", icon: "🌐" },
+  { id: "green", label: "Без VPN", icon: "✅" },
+  { id: "yellow", label: "Иногда / Нестабильно", icon: "⚠️" },
+  { id: "red", label: "Нужен VPN", icon: "🔒" }
+];
+const sortOptions = [
+  { id: "default", label: "По умолчанию" },
+  { id: "rating-desc", label: "По оценке ↓" },
+  { id: "rating-asc", label: "По оценке ↑" },
+  { id: "name-asc", label: "По названию А→Я" }
+];
+
+/* =========================
+   СОСТОЯНИЕ
+   ========================= */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const favs = new Set(JSON.parse(localStorage.getItem('ai-favs') || '[]'));
+const saveFavs = () => localStorage.setItem('ai-favs', JSON.stringify([...favs]));
+const cleanCat = c => c.replace(/^\d+\.\s*/, '');
+const state = {
+  onlyFav: false,
+  search: "",
+  category: "Все категории",
+  vpn: "all",
+  sort: "default"
+};
+
+/* =========================
+   РЕНДЕР ФИЛЬТРОВ
+   ========================= */
+function renderPills() {
+  const catContainer = document.getElementById("category-pills");
+  catContainer.innerHTML = categories.map(c => `
+    <button data-cat="${esc(c)}" aria-pressed="${state.category === c}" class="pill-cat px-3 py-1.5 rounded-full text-xs font-medium border transition
+      ${state.category === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}">
+      ${esc(cleanCat(c))} <span class="opacity-60">${c === "Все категории" ? services.length : services.filter(s => s.category === c).length}</span>
+    </button>
+  `).join("");
+  catContainer.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.category = btn.dataset.cat;
+      renderPills();
+      renderGrid();
+    });
+  });
+
+  const vpnContainer = document.getElementById("vpn-pills");
+  vpnContainer.innerHTML = vpnFilters.map(v => `
+    <button data-vpn="${v.id}" aria-pressed="${state.vpn === v.id}" class="pill-vpn px-3 py-1.5 rounded-full text-xs font-medium border transition
+      ${state.vpn === v.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}">
+      <span class="mr-1">${v.icon}</span>${v.label}
+    </button>
+  `).join("");
+  vpnContainer.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.vpn = btn.dataset.vpn;
+      renderPills();
+      renderGrid();
+    });
+  });
+
+  const sortContainer = document.getElementById("sort-pills");
+  sortContainer.innerHTML = sortOptions.map(s => `
+    <button data-sort="${s.id}" aria-pressed="${state.sort === s.id}" class="pill-sort px-3 py-1.5 rounded-full text-xs font-medium border transition
+      ${state.sort === s.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}">
+      ${s.label}
+    </button>
+  `).join("");
+  sortContainer.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.sort = btn.dataset.sort;
+      renderPills();
+      renderGrid();
+    });
+  });
+}
+
+/* =========================
+   ФИЛЬТРАЦИЯ И СОРТИРОВКА
+   ========================= */
+function getFiltered() {
+  let list = services.slice();
+  if (state.category !== "Все категории") {
+    list = list.filter(s => s.category === state.category);
+  }
+  if (state.vpn !== "all") {
+    list = list.filter(s => s.vpnStatus === state.vpn);
+  }
+  if (state.onlyFav) list = list.filter(s => favs.has(s.name));
+  if (state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    list = list.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      s.description.toLowerCase().includes(q) ||
+      s.category.toLowerCase().includes(q)
+    );
+  }
+  if (state.sort === "rating-desc") {
+    list.sort((a, b) => b.rating - a.rating);
+  } else if (state.sort === "rating-asc") {
+    list.sort((a, b) => a.rating - b.rating);
+  } else if (state.sort === "name-asc") {
+    list.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  }
+  return list;
+}
+
+/* =========================
+   РЕНДЕР КАРТОЧЕК
+   ========================= */
+function vpnBadge(status, text) {
+  const map = {
+    green:  { cls: "bg-emerald-100 text-emerald-700 ring-emerald-200", label: "VPN не нужен" },
+    yellow: { cls: "bg-amber-100 text-amber-700 ring-amber-200", label: "VPN нестабильно" },
+    red:    { cls: "bg-rose-100 text-rose-700 ring-rose-200", label: "VPN нужен" }
+  };
+  const m = map[status];
+  return `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full ring-1 ${m.cls}" title="${text}">${m.label}</span>`;
+}
+
+function ratingBadge(r) {
+  const color = r >= 9 ? "from-indigo-500 to-purple-500"
+              : r >= 8 ? "from-sky-500 to-cyan-500"
+              : r >= 7 ? "from-amber-500 to-orange-500"
+              : "from-slate-400 to-slate-500";
+  return `<span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-gradient-to-r ${color} text-white shadow-sm">
+    ${r}/10
+  </span>`;
+}
+
+function categoryIcon(cat) {
+  const icons = {
+    "1. Базовые текстовые модели и ресёрч": "💬",
+    "2. Генерация сайтов, MVP и vibe coding": "🧩",
+    "3. Презентации, документы и учебные материалы": "📑",
+    "4. Изображения и креатив": "🎨",
+    "5. Видео и аватары": "🎬",
+    "6. Автоматизация и ассистенты": "⚙️",
+    "7. Локальный и корпоративный контур": "🏢",
+    "8. Маркетинг, бренд и креатив": "📣"
+  };
+  return icons[cat] || "•";
+}
+
+function hostFromUrl(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); }
+  catch(e) { return url; }
+}
+
+function renderGrid() {
+  if (typeof saveHash === "function") saveHash();
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty-state");
+  const list = getFiltered();
+
+  document.getElementById("found-count").textContent = list.length;
+  document.getElementById("total-inline").textContent = services.length;
+
+  if (list.length === 0) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  grid.innerHTML = list.map(s => `
+    <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-name="${esc(s.name)}"
+       class="card fade-in bg-white rounded-2xl border border-slate-200 p-5 gap-3 shadow-sm">
+      <div class="flex items-start justify-between gap-3 pr-6">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl flex-shrink-0" aria-hidden="true">${categoryIcon(s.category)}</span>
+          <h3 class="font-semibold text-slate-900 text-base leading-tight truncate" title="${esc(s.name)}">${esc(s.name)}</h3>
+        </div>
+        ${ratingBadge(s.rating)}
+      </div>
+      <p class="text-xs text-slate-500 font-medium">${esc(cleanCat(s.category))}</p>
+      <div>
+        <p class="desc text-sm text-slate-600 leading-relaxed">${esc(s.description)}</p>
+        ${s.description.length > 170 ? '<button type="button" class="more-btn text-xs text-indigo-600 font-medium mt-1 hover:underline">Читать полностью</button>' : ''}
+      </div>
+      <p class="text-xs text-slate-500">VPN: ${esc(s.vpn)}</p>
+      <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2 pr-9">
+        ${vpnBadge(s.vpnStatus, s.vpn)}
+        <span class="inline-flex items-center gap-1 text-[11px] text-indigo-600 font-medium">
+          <span class="truncate max-w-[140px]">${esc(hostFromUrl(s.url))}</span>
+        </span>
+      </div>
+      <button type="button" class="fav-btn text-xl leading-none ${favs.has(s.name) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}"
+        aria-pressed="${favs.has(s.name)}" aria-label="В избранное: ${esc(s.name)}">★</button>
+    </a>
+  `).join("");
+  document.getElementById("fav-count").textContent = favs.size;
+}
+
+document.getElementById("grid").addEventListener("click", (e) => {
+  const card = e.target.closest("a.card");
+  if (!card) return;
+  const more = e.target.closest(".more-btn");
+  const fav = e.target.closest(".fav-btn");
+  if (more) {
+    e.preventDefault();
+    const d = card.querySelector(".desc");
+    const open = d.classList.toggle("open");
+    more.textContent = open ? "Свернуть" : "Читать полностью";
+  } else if (fav) {
+    e.preventDefault();
+    const n = card.dataset.name;
+    favs.has(n) ? favs.delete(n) : favs.add(n);
+    saveFavs();
+    renderGrid();
+  }
+});
+
+/* =========================
+   ИНИЦИАЛИЗАЦИЯ
+   ========================= */
+document.getElementById("total-count").textContent = services.length;
+document.getElementById("hdr-count").textContent = services.length;
+document.getElementById("cat-count").textContent = categories.length - 1;
+(function loadHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("q")) { state.search = p.get("q"); document.getElementById("search").value = state.search; }
+  if (categories.includes(p.get("cat"))) state.category = p.get("cat");
+  if (vpnFilters.some(v => v.id === p.get("vpn"))) state.vpn = p.get("vpn");
+  if (sortOptions.some(s => s.id === p.get("sort"))) state.sort = p.get("sort");
+})();
+function saveHash() {
+  const p = new URLSearchParams();
+  if (state.search) p.set("q", state.search);
+  if (state.category !== "Все категории") p.set("cat", state.category);
+  if (state.vpn !== "all") p.set("vpn", state.vpn);
+  if (state.sort !== "default") p.set("sort", state.sort);
+  history.replaceState(null, "", p.toString() ? "#" + p : location.pathname + location.search);
+}
+
+renderPills();
+renderGrid();
+
+let t;
+document.getElementById("search").addEventListener("input", (e) => {
+  clearTimeout(t);
+  t = setTimeout(() => { state.search = e.target.value; renderGrid(); }, 150);
+});
+document.getElementById("fav-toggle").addEventListener("click", (e) => {
+  state.onlyFav = !state.onlyFav;
+  e.currentTarget.setAttribute("aria-pressed", state.onlyFav);
+  e.currentTarget.classList.toggle("ring-2", state.onlyFav);
+  e.currentTarget.classList.toggle("ring-amber-400", state.onlyFav);
+  renderGrid();
+});
+const toTop = document.getElementById("to-top");
+window.addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > 600), { passive: true });
+toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  state.search = "";
+  state.category = "Все категории";
+  state.vpn = "all";
+  state.sort = "default";
+  state.onlyFav = false;
+  document.getElementById("fav-toggle").setAttribute("aria-pressed", "false");
+  document.getElementById("fav-toggle").classList.remove("ring-2","ring-amber-400");
+  document.getElementById("search").value = "";
+  renderPills();
+  renderGrid();
+});
+</script>
+</body>
+</html>
